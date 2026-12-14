@@ -1,0 +1,6 @@
+{
+  "name": "ELEVORA",
+  "description": "AI-Powered Student Growth & Career Intelligence Platform — Your Growth. Your Skills. Your Future.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

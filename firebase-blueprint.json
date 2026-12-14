@@ -1,0 +1,331 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Private student identity hub profile, preferences, and skills.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "degree": { "type": "string", "maxLength": 120 },
+        "graduationYear": { "type": "integer" },
+        "targetRole": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 600 },
+        "workStyle": { "type": "string", "maxLength": 60 },
+        "locationPreference": { "type": "string", "maxLength": 80 },
+        "interests": { "type": "array" },
+        "technicalSkills": { "type": "array" },
+        "softSkills": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "institution",
+        "degree",
+        "graduationYear",
+        "targetRole",
+        "bio",
+        "workStyle",
+        "locationPreference",
+        "interests",
+        "technicalSkills",
+        "softSkills",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EvidenceItem": {
+      "title": "EvidenceItem",
+      "description": "Verified project, certificate, or achievement in the student's Evidence Portfolio.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["project", "certificate", "achievement"] },
+        "issuerOrStack": { "type": "string", "maxLength": 120 },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 600 },
+        "proofUrl": { "type": "string", "maxLength": 300 },
+        "linkedSkills": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "issuerOrStack",
+        "dateLabel",
+        "description",
+        "proofUrl",
+        "linkedSkills",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AcademicRecord": {
+      "title": "AcademicRecord",
+      "description": "Subject-wise academic mark entry for Smart Academic Intelligence.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "term": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "credits": { "type": "number" },
+        "category": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "subject",
+        "term",
+        "score",
+        "maxScore",
+        "credits",
+        "category",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CareerPath": {
+      "title": "CareerPath",
+      "description": "Saved AI career recommendation, roadmap, and opportunity readiness record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "matchScore": { "type": "number" },
+        "whyRecommended": { "type": "string", "maxLength": 800 },
+        "requiredSkills": { "type": "array" },
+        "missingSkills": { "type": "array" },
+        "tools": { "type": "array" },
+        "qualifications": { "type": "string", "maxLength": 300 },
+        "roadmapSummary": { "type": "string", "maxLength": 1500 },
+        "readinessSteps": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "roleTitle",
+        "matchScore",
+        "whyRecommended",
+        "requiredSkills",
+        "missingSkills",
+        "tools",
+        "qualifications",
+        "roadmapSummary",
+        "readinessSteps",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SkillAssessment": {
+      "title": "SkillAssessment",
+      "description": "Completed assessment record in Skill Growth Studio.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["programming", "communication", "problem_solving", "aptitude"] },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "integer" },
+        "correctAnswers": { "type": "integer" },
+        "strengths": { "type": "array" },
+        "gaps": { "type": "array" },
+        "improvementPlan": { "type": "string", "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "category",
+        "topic",
+        "score",
+        "totalQuestions",
+        "correctAnswers",
+        "strengths",
+        "gaps",
+        "improvementPlan",
+        "createdAt"
+      ]
+    },
+    "GrowthMission": {
+      "title": "GrowthMission",
+      "description": "Daily, weekly, monthly goal or milestone in Personal Growth Journey.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "cadence": { "type": "string", "enum": ["daily", "weekly", "monthly", "milestone"] },
+        "moduleSource": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "xpValue": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "cadence",
+        "moduleSource",
+        "status",
+        "dueDate",
+        "xpValue",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResumeRecord": {
+      "title": "ResumeRecord",
+      "description": "Parsed or built resume analysis and job description comparison record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetJobRole": { "type": "string", "maxLength": 120 },
+        "rawTextSummary": { "type": "string", "maxLength": 4000 },
+        "extractedSkills": { "type": "array" },
+        "missingSections": { "type": "array" },
+        "atsScore": { "type": "number" },
+        "suggestionsSummary": { "type": "string", "maxLength": 2000 },
+        "jdMatchScore": { "type": "number" },
+        "jdComparisonNotes": { "type": "string", "maxLength": 1500 },
+        "templateName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "targetJobRole",
+        "rawTextSummary",
+        "extractedSkills",
+        "missingSections",
+        "atsScore",
+        "suggestionsSummary",
+        "jdMatchScore",
+        "jdComparisonNotes",
+        "templateName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InterviewRecord": {
+      "title": "InterviewRecord",
+      "description": "Evaluated interview practice attempt in Interview Arena.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "interviewType": { "type": "string", "enum": ["technical", "hr"] },
+        "question": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "answerSummary": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "clarityScore": { "type": "number" },
+        "relevanceScore": { "type": "number" },
+        "completenessScore": { "type": "number" },
+        "overallScore": { "type": "number" },
+        "strengths": { "type": "array" },
+        "improvements": { "type": "array" },
+        "feedback": { "type": "string", "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "roleTitle",
+        "interviewType",
+        "question",
+        "answerSummary",
+        "clarityScore",
+        "relevanceScore",
+        "completenessScore",
+        "overallScore",
+        "strengths",
+        "improvements",
+        "feedback",
+        "createdAt"
+      ]
+    },
+    "AdmissionPlan": {
+      "title": "AdmissionPlan",
+      "description": "Saved admission checklist and eligibility tracker from AI Admission Assistant.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "programName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "institution": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "countryOrRegion": { "type": "string", "maxLength": 80 },
+        "eligibilitySummary": { "type": "string", "maxLength": 1000 },
+        "importantDates": { "type": "string", "maxLength": 500 },
+        "requiredDocuments": { "type": "array" },
+        "completedDocs": { "type": "array" },
+        "verificationNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "programName",
+        "institution",
+        "countryOrRegion",
+        "eligibilitySummary",
+        "importantDates",
+        "requiredDocuments",
+        "completedDocs",
+        "verificationNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private student identity profile document."
+    },
+    "/users/{userId}/evidence/{itemId}": {
+      "schema": { "$ref": "#/entities/EvidenceItem" },
+      "description": "Student evidence portfolio items (projects, certificates, achievements)."
+    },
+    "/users/{userId}/academicRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/AcademicRecord" },
+      "description": "Student subject-wise academic marks and grades."
+    },
+    "/users/{userId}/careerPaths/{pathId}": {
+      "schema": { "$ref": "#/entities/CareerPath" },
+      "description": "Saved AI career recommendations and roadmaps."
+    },
+    "/users/{userId}/skillAssessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/SkillAssessment" },
+      "description": "Skill assessment results and improvement plans."
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/GrowthMission" },
+      "description": "Daily, weekly, monthly goals and milestones."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeRecord" },
+      "description": "Uploaded or built resume intelligence records."
+    },
+    "/users/{userId}/interviews/{interviewId}": {
+      "schema": { "$ref": "#/entities/InterviewRecord" },
+      "description": "Evaluated mock interview history."
+    },
+    "/users/{userId}/admissions/{admissionId}": {
+      "schema": { "$ref": "#/entities/AdmissionPlan" },
+      "description": "Admission checklists and document readiness plans."
+    }
+  }
+}

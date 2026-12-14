@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-canvas: #0B1020;
+    --bg-surface: #121A30;
+    --accent-blue: #4169E1;
+    --accent-violet: #8B5CF6;
+    --accent-cyan: #22D3EE;
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+  }
+
+  html {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: #0B1020;
+    color: #F8FAFC;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.aurora-backdrop {
+  background:
+    radial-gradient(ellipse 80% 50% at 18% -10%, rgba(65, 105, 225, 0.22), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 88% 8%, rgba(139, 92, 246, 0.16), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 52% 100%, rgba(34, 211, 238, 0.08), transparent 60%),
+    #0B1020;
+}
+
+.surface-card {
+  background: linear-gradient(180deg, rgba(18, 26, 48, 0.88) 0%, rgba(15, 22, 41, 0.94) 100%);
+  border: 1px solid rgba(248, 250, 252, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.surface-card-interactive {
+  background: linear-gradient(180deg, rgba(18, 26, 48, 0.88) 0%, rgba(15, 22, 41, 0.94) 100%);
+  border: 1px solid rgba(248, 250, 252, 0.08);
+  backdrop-filter: blur(14px);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-card-interactive:hover {
+  border-color: rgba(65, 105, 225, 0.42);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B1020;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.42);
+}

@@ -1,0 +1,365 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasParentProfile(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringList(val, maxItems, maxItemLen) {
+      return val is list && val.size() <= maxItems && (
+        val.size() == 0 || (val[0] is string && val[0].size() <= maxItemLen)
+      );
+    }
+
+    // Entity Validation Blueprints (Pillar 2)
+    function isValidStudentProfile(data, userId) {
+      return isValidId(data.uid)
+        && data.uid == userId
+        && isStringBounded(data.fullName, 1, 100)
+        && isStringBounded(data.email, 3, 160)
+        && isStringBounded(data.institution, 0, 160)
+        && isStringBounded(data.degree, 0, 120)
+        && data.graduationYear is int
+        && data.graduationYear >= 2015
+        && data.graduationYear <= 2040
+        && isStringBounded(data.targetRole, 0, 120)
+        && isStringBounded(data.bio, 0, 600)
+        && isStringBounded(data.workStyle, 0, 60)
+        && isStringBounded(data.locationPreference, 0, 80)
+        && isStringList(data.interests, 15, 80)
+        && isStringList(data.technicalSkills, 30, 80)
+        && isStringList(data.softSkills, 20, 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvidenceItem(data, userId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isStringBounded(data.title, 1, 120)
+        && data.category in ['project', 'certificate', 'achievement']
+        && isStringBounded(data.issuerOrStack, 0, 120)
+        && isStringBounded(data.dateLabel, 0, 40)
+        && isStringBounded(data.description, 0, 600)
+        && isStringBounded(data.proofUrl, 0, 300)
+        && isStringList(data.linkedSkills, 10, 60)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAcademicRecord(data, userId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isStringBounded(data.subject, 1, 100)
+        && isStringBounded(data.term, 1, 40)
+        && data.score is number && data.score >= 0 && data.score <= 1000
+        && data.maxScore is number && data.maxScore >= 1 && data.maxScore <= 1000
+        && data.score <= data.maxScore
+        && data.credits is number && data.credits >= 0.5 && data.credits <= 20
+        && isStringBounded(data.category, 0, 60)
+        && isStringBounded(data.notes, 0, 300)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerPath(data, userId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isStringBounded(data.roleTitle, 1, 120)
+        && data.matchScore is number && data.matchScore >= 0 && data.matchScore <= 100
+        && isStringBounded(data.whyRecommended, 0, 800)
+        && isStringList(data.requiredSkills, 20, 80)
+        && isStringList(data.missingSkills, 20, 80)
+        && isStringList(data.tools, 15, 80)
+        && isStringBounded(data.qualifications, 0, 300)
+        && isStringBounded(data.roadmapSummary, 0, 1500)
+        && isStringList(data.readinessSteps, 15, 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSkillAssessment(data, userId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.category in ['programming', 'communication', 'problem_solving', 'aptitude']
+        && isStringBounded(data.topic, 1, 100)
+        && data.score is number && data.score >= 0 && data.score <= 100
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 30
+        && data.correctAnswers is int && data.correctAnswers >= 0 && data.correctAnswers <= data.totalQuestions
+        && isStringList(data.strengths, 10, 120)
+        && isStringList(data.gaps, 10, 120)
+        && isStringBounded(data.improvementPlan, 0, 1200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGrowthMission(data, userId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isStringBounded(data.title, 1, 140)
+        && data.cadence in ['daily', 'weekly', 'monthly', 'milestone']
+        && isStringBounded(data.moduleSource, 0, 60)
+        && data.status in ['pending', 'completed']
+        && isStringBounded(data.dueDate, 0, 40)
+        && data.xpValue is int && data.xpValue >= 5 && data.xpValue <= 500
+        && isStringBounded(data.notes, 0, 400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResumeRecord(data, userId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isStringBounded(data.title, 1, 120)
+        && isStringBounded(data.targetJobRole, 0, 120)
+        && isStringBounded(data.rawTextSummary, 0, 4000)
+        && isStringList(data.extractedSkills, 30, 80)
+        && isStringList(data.missingSections, 15, 100)
+        && data.atsScore is number && data.atsScore >= 0 && data.atsScore <= 100
+        && isStringBounded(data.suggestionsSummary, 0, 2000)
+        && data.jdMatchScore is number && data.jdMatchScore >= 0 && data.jdMatchScore <= 100
+        && isStringBounded(data.jdComparisonNotes, 0, 1500)
+        && isStringBounded(data.templateName, 0, 60)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInterviewRecord(data, userId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isStringBounded(data.roleTitle, 1, 120)
+        && data.interviewType in ['technical', 'hr']
+        && isStringBounded(data.question, 1, 600)
+        && isStringBounded(data.answerSummary, 1, 2500)
+        && data.clarityScore is number && data.clarityScore >= 0 && data.clarityScore <= 100
+        && data.relevanceScore is number && data.relevanceScore >= 0 && data.relevanceScore <= 100
+        && data.completenessScore is number && data.completenessScore >= 0 && data.completenessScore <= 100
+        && data.overallScore is number && data.overallScore >= 0 && data.overallScore <= 100
+        && isStringList(data.strengths, 8, 160)
+        && isStringList(data.improvements, 8, 160)
+        && isStringBounded(data.feedback, 0, 1200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdmissionPlan(data, userId) {
+      return isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isStringBounded(data.programName, 1, 140)
+        && isStringBounded(data.institution, 1, 140)
+        && isStringBounded(data.countryOrRegion, 0, 80)
+        && isStringBounded(data.eligibilitySummary, 0, 1000)
+        && isStringBounded(data.importantDates, 0, 500)
+        && isStringList(data.requiredDocuments, 20, 160)
+        && isStringList(data.completedDocs, 20, 160)
+        && isStringBounded(data.verificationNote, 0, 400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Student Profile Root Document (Pillar 6: PII strictly isolated to owner)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'fullName', 'email', 'institution', 'degree', 'graduationYear', 'targetRole', 'bio', 'workStyle', 'locationPreference', 'interests', 'technicalSkills', 'softSkills', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'fullName', 'email', 'institution', 'degree', 'graduationYear', 'targetRole', 'bio', 'workStyle', 'locationPreference', 'interests', 'technicalSkills', 'softSkills', 'createdAt', 'updatedAt'])
+        && isValidStudentProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidStudentProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'institution', 'degree', 'graduationYear', 'targetRole', 'bio', 'workStyle', 'locationPreference', 'interests', 'technicalSkills', 'softSkills', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      // 1. Evidence Portfolio
+      match /evidence/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(itemId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'title', 'category', 'issuerOrStack', 'dateLabel', 'description', 'proofUrl', 'linkedSkills', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'title', 'category', 'issuerOrStack', 'dateLabel', 'description', 'proofUrl', 'linkedSkills', 'createdAt', 'updatedAt'])
+          && isValidEvidenceItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isValidId(userId) && isValidId(itemId) && isOwner(userId)
+          && isValidEvidenceItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'issuerOrStack', 'dateLabel', 'description', 'proofUrl', 'linkedSkills', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+      }
+
+      // 2. Academic Records
+      match /academicRecords/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(recordId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'subject', 'term', 'score', 'maxScore', 'credits', 'category', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'subject', 'term', 'score', 'maxScore', 'credits', 'category', 'notes', 'createdAt', 'updatedAt'])
+          && isValidAcademicRecord(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isValidId(userId) && isValidId(recordId) && isOwner(userId)
+          && isValidAcademicRecord(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'term', 'score', 'maxScore', 'credits', 'category', 'notes', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+      }
+
+      // 3. Saved Career Paths
+      match /careerPaths/{pathId} {
+        allow get: if isValidId(userId) && isValidId(pathId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(pathId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'roleTitle', 'matchScore', 'whyRecommended', 'requiredSkills', 'missingSkills', 'tools', 'qualifications', 'roadmapSummary', 'readinessSteps', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'roleTitle', 'matchScore', 'whyRecommended', 'requiredSkills', 'missingSkills', 'tools', 'qualifications', 'roadmapSummary', 'readinessSteps', 'createdAt', 'updatedAt'])
+          && isValidCareerPath(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isValidId(userId) && isValidId(pathId) && isOwner(userId)
+          && isValidCareerPath(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['matchScore', 'whyRecommended', 'requiredSkills', 'missingSkills', 'tools', 'qualifications', 'roadmapSummary', 'readinessSteps', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(pathId) && isOwner(userId);
+      }
+
+      // 4. Skill Assessments (immutable evaluation log)
+      match /skillAssessments/{assessmentId} {
+        allow get: if isValidId(userId) && isValidId(assessmentId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(assessmentId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'category', 'topic', 'score', 'totalQuestions', 'correctAnswers', 'strengths', 'gaps', 'improvementPlan', 'createdAt'])
+          && incoming().keys().hasOnly(['ownerId', 'category', 'topic', 'score', 'totalQuestions', 'correctAnswers', 'strengths', 'gaps', 'improvementPlan', 'createdAt'])
+          && isValidSkillAssessment(incoming(), userId)
+          && incoming().createdAt == request.time
+          && hasParentProfile(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(assessmentId) && isOwner(userId);
+      }
+
+      // 5. Personal Growth Missions & Milestones
+      match /missions/{missionId} {
+        allow get: if isValidId(userId) && isValidId(missionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(missionId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'title', 'cadence', 'moduleSource', 'status', 'dueDate', 'xpValue', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'title', 'cadence', 'moduleSource', 'status', 'dueDate', 'xpValue', 'notes', 'createdAt', 'updatedAt'])
+          && isValidGrowthMission(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isValidId(userId) && isValidId(missionId) && isOwner(userId)
+          && isValidGrowthMission(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'cadence', 'dueDate', 'xpValue', 'notes', 'status', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(missionId) && isOwner(userId);
+      }
+
+      // 6. Resume Intelligence Records
+      match /resumes/{resumeId} {
+        allow get: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(resumeId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'title', 'targetJobRole', 'rawTextSummary', 'extractedSkills', 'missingSections', 'atsScore', 'suggestionsSummary', 'jdMatchScore', 'jdComparisonNotes', 'templateName', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'title', 'targetJobRole', 'rawTextSummary', 'extractedSkills', 'missingSections', 'atsScore', 'suggestionsSummary', 'jdMatchScore', 'jdComparisonNotes', 'templateName', 'createdAt', 'updatedAt'])
+          && isValidResumeRecord(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isValidId(userId) && isValidId(resumeId) && isOwner(userId)
+          && isValidResumeRecord(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetJobRole', 'rawTextSummary', 'extractedSkills', 'missingSections', 'atsScore', 'suggestionsSummary', 'jdMatchScore', 'jdComparisonNotes', 'templateName', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+      }
+
+      // 7. Interview Arena Records (immutable evaluation log)
+      match /interviews/{interviewId} {
+        allow get: if isValidId(userId) && isValidId(interviewId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(interviewId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'roleTitle', 'interviewType', 'question', 'answerSummary', 'clarityScore', 'relevanceScore', 'completenessScore', 'overallScore', 'strengths', 'improvements', 'feedback', 'createdAt'])
+          && incoming().keys().hasOnly(['ownerId', 'roleTitle', 'interviewType', 'question', 'answerSummary', 'clarityScore', 'relevanceScore', 'completenessScore', 'overallScore', 'strengths', 'improvements', 'feedback', 'createdAt'])
+          && isValidInterviewRecord(incoming(), userId)
+          && incoming().createdAt == request.time
+          && hasParentProfile(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(interviewId) && isOwner(userId);
+      }
+
+      // 8. Admission Assistant Plans
+      match /admissions/{admissionId} {
+        allow get: if isValidId(userId) && isValidId(admissionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(admissionId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'programName', 'institution', 'countryOrRegion', 'eligibilitySummary', 'importantDates', 'requiredDocuments', 'completedDocs', 'verificationNote', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'programName', 'institution', 'countryOrRegion', 'eligibilitySummary', 'importantDates', 'requiredDocuments', 'completedDocs', 'verificationNote', 'createdAt', 'updatedAt'])
+          && isValidAdmissionPlan(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isValidId(userId) && isValidId(admissionId) && isOwner(userId)
+          && isValidAdmissionPlan(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completedDocs', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['programName', 'institution', 'countryOrRegion', 'eligibilitySummary', 'importantDates', 'requiredDocuments', 'completedDocs', 'verificationNote', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(admissionId) && isOwner(userId);
+      }
+    }
+  }
+}
